@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg2-binary
+scapy
+python-nmap
+ping3
+requests
+zeroconf

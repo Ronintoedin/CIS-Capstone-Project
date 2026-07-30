@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In</title>
+    <link rel="stylesheet" href="./login.css">
+    <script src="./login.js" defer></script>
+</head>
+<body>
+    <div class="login-window">
+        <h1 class="brand">
+            <span class="brand-mark" aria-hidden="true">
+                <i></i><i></i><i></i><i></i>
+            </span>
+        </h1>
+        <h1 class="brand">ComplianceGrid</h1><br>
+
+            <form action="/api/auth" method="POST">
+                <label for="uname">Username</label><br>
+                <div class="password-wrapper">
+                    <input type="text" id="uname" name="uname" placeholder="Enter your username"><br><br>
+                </div>
+                <label for="uname">Password</label><br>
+                <div class="password-wrapper">
+                    <input type="password" id="password" name="password" placeholder="Enter your password"><br>
+                    <button type="button" id="toggle-password">
+                        <img src="./icons/!visible.png" alt="Show password"/>
+                    </button>
+                </div><br>
+                <button class="button" type="submit">Sign In</button>
+            </form>
+    </div>
+
+</body>
+</html>

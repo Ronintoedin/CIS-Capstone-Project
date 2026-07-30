@@ -1,0 +1,6 @@
+{
+    "api_base_url": "http://localhost:8000",
+    "heartbeat_interval_seconds": 10,
+    "device_id": 1,
+    "first_seen": "2026-07-16T22:39:15.829665Z"
+}

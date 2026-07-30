@@ -1,0 +1,142 @@
+@font-face {
+    font-family: "Stack Sans";
+    src: url("/static/fonts/StackSansHeadline-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Stack Sans";
+    src: url("/static/fonts/StackSansHeadline-SemiBold.ttf") format("truetype");
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Stack Sans";
+    src: url("/static/fonts/StackSansHeadline-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+}
+
+:root {
+    --ink: #191724;
+    --muted: #777384;
+    --line: #e8e5e1;
+    --paper: #f5f3ef;
+    --white: #fff;
+    --dark: #1e1c28;
+    --violet: #715cf4;
+    --violet-soft: #eeeafe;
+    --green: #29a873;
+    --green-soft: #e2f6ed;
+    --blue: #3278d5;
+    --blue-soft: #e6f0fd;
+    --coral: #dc695e;
+    --coral-soft: #fbe9e5;
+}
+
+.brand {
+    color: white;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 38px;
+    margin: 0 8px 42px;
+}
+
+.brand-mark {
+    width: 100px;
+    height: 100px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    transform: rotate(45deg);
+}
+.brand-mark i { background: var(--violet); border-radius: 3px; }
+.brand-mark i:nth-child(2), .brand-mark i:nth-child(3) { opacity: .6; }
+
+
+h1, label {
+    color: var(--white)
+}
+
+input {
+    border-radius: 5px;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #202020
+}
+
+.login-window {
+    padding: 2rem; 
+    width: 400px;
+    height: 500px;
+    border-radius: 20px;
+    border: 2px solid black;
+    background-color: var(--ink);
+}
+
+.inputs{
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.password-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+}
+
+.password-wrapper input {
+  width: 135%;
+  padding: 10px 40px 10px 10px; /* Leave room on the right for the icon */
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+.password-wrapper button {
+  position: absolute;
+  right: -90px;
+  top: 50%;
+  transform: translateY(-40%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-size: 16px;
+}
+
+.password-wrapper img {
+    height: auto
+}
+
+.button {
+    display: block;
+    width: fit-content;
+    margin-left: auto;
+    cursor: pointer;
+    background-color: #191724;
+    color: var(--paper);
+    border-radius: 4px;
+    padding: 1px;
+    text-transform: uppercase;
+    font-size: 1rem;
+    font-weight: 700;
+    transition: background-color 0.3s ease-out;
+}
+
+.button:hover {
+    background-color: var(--violet);
+}

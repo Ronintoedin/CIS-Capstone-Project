@@ -1,148 +1,15 @@
 from scapy.all import *
-import ipaddress
-import nmap
 import asyncio
 import platform
 import requests
+import time
 import json
-from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
 
-SUBNETS = ["10.17.70.0/24", "10.17.71.0/24"]
+SCANNER_API_URL = "http://localhost:8000/api/discovery"
 
-@dataclass
-class NeighborEntry:
-    address: str = ""
-    mac: str = ""
-    response_time: str = ""
-    hostname: str = ""
-
-
-
-async def main():
-    master_list = []
-
-    while True:
-        master_list.extend(arp_scan())
-
-        master_list = ping_sweep(master_list)
-
-        print(master_list)
-
-        master_list = mDNS(master_list)
-
-        master_list = enrichment(master_list)
-            
-        await asyncio.sleep(500)
-
-
-
-def arp_scan():
-    entries =[]
-
-    for address in SUBNETS:
-        ans, unans = srp(
-            Ether(dst="ff:ff:ff:ff:ff:ff")/ARP(pdst=address), 
-            timeout=2,
-            verbose=False)
-
-        for sent, received in ans:
-            ip = received.psrc      # sender IP address
-            mac = received.hwsrc    # sender MAC address
-
-            rtt = (received.time - sent.sent_time) * 1000   # sender response time
-            rtt_ms = f"{rtt:.2f} ms"    # formatting rtt as a string and adding " ms" at the end
-
-            entries.append(NeighborEntry(address=ip, mac=mac, response_time=rtt_ms))
-    
-    return entries
-
-
-
-def ping_sweep(entries):
-
-    try:
-        result = subprocess.run(
-            ["fping", "-g", "-a", "10.17.70.0/24"],
-            capture_output=True,
-            text=True,
-            timeout=30
-        )
-
-        alive_hosts = result.stdout.splitlines()
-        print(alive_hosts)
-
-        existing_ips = {entry.address for entry in entries}
-
-        for host in alive_hosts:
-            if host not in existing_ips:
-                entries.append(NeighborEntry(address=host))
-        return entries
-
-    except subprocess.TimeoutExpired:
-        print("Ping timed out")
-        return entries
-
-
-
-def mDNS(entries):
-    pass
-
-def NetBIOS(entries):
-    pass
-
-# Adding OS name and possibly hostname info to existing instances of NeighborEntry
-# Functionality seems slow and not getting data back from many hosts
-def enrichment():
-    nm = nmap.PortScanner()
-
-    os_scan = nm.scan(hosts="10.17.70.0/24", arguments='-O -F')
-    nm.scan(hosts="10.17.70.0/24", arguments='-sn')
-
-    for host in nm.all_hosts():
-        hostname = nm[host].hostname()
-        print(f"The hostname for {host} is: {hostname}")
-
-            # Check if any OS matches were found
-        if 'osmatch' in nm[host] and len(nm[host]['osmatch']) > 0:
-            # Grab the highest accuracy OS prediction
-            best_match = nm[host]['osmatch'][0]
-            os_name = best_match['name']
-            accuracy = best_match['accuracy']
-            
-            print(f"OS Match: {os_name} (Accuracy: {accuracy}%)")
-        else:
-            print("OS Match: Could not reliably detect the OS.")
-
-
-
-#get_ndp_table()
-#print(arp_scan())
-#ping_sweep()
-#@asyncio.run(main())
-enrichment()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#   MASTER_URL = url2="https://endoflife.date/api/all.json"
-
-# linux_url="https://endoflife.date/api/linux.json"
-# windows_url="https://endoflife.date/api/windows.json"
-# macos_url="https://endoflife.date/api/macos.json"
 
 
 async def outdated_os_check():
@@ -190,10 +57,6 @@ async def outdated_os_check():
 
 
 
-
-
-
-
         test_tuple2 = ('10.12', ('', '', ''), 'arm64')
 
         if os_name == "Darwin":
@@ -225,12 +88,74 @@ async def outdated_os_check():
 
         await asyncio.sleep(1800)
 
-#asyncio.run(outdated_os_check())
+
+#____________________________________________________________________________________________________________________________________________
+def _version_cycle(os_name: str, os_version: str) -> tuple[str, str] | None:
+    name = os_name.lower()
+    version = os_version.strip()
+    if "windows" in name:
+        major = re.search(r"\b(10|11)\b", version)
+        return ("windows", major.group(1)) if major else None
+    if "mac" in name or "darwin" in name:
+        parts = version.split(".")
+        try:
+            cycle = ".".join(parts[:2]) if int(parts[0]) < 11 else parts[0]
+        except (ValueError, IndexError):
+            return None
+        return "macos", cycle
+    if "linux" in name:
+        return "linux", ".".join(version.split(".")[:2])
+    return None
 
 
-#print(url)
-#response = requests.get(linux_url)
-#response = response.json()
-#print(response)
-#asyncio.run(outdated_os_chech)
+def check_os_support(os_name: str, os_version: str) -> dict:
+    """Return support status from endoflife.date, without treating API failure as EOL."""
+    product_cycle = _version_cycle(os_name, os_version)
+    if not product_cycle:
+        return {"supported": None, "reason": "Unsupported or unrecognized OS"}
 
+    product, cycle = product_cycle
+    try:
+        response = requests.get(
+            f"https://endoflife.date/api/{product}.json", timeout=10
+        )
+        response.raise_for_status()
+        releases = response.json()
+    except (requests.RequestException, ValueError):
+        return {"supported": None, "reason": "Compliance service unavailable"}
+
+    release = next((item for item in releases if str(item["cycle"]) == cycle), None)
+    if not release:
+        return {"supported": None, "reason": f"Release cycle {cycle} was not found"}
+
+    eol = release.get("eol")
+    supported = not (isinstance(eol, str) and date.fromisoformat(eol) < date.today())
+    return {
+        "supported": supported,
+        "cycle": cycle,
+        "eol": eol,
+        "latest": release.get("latest"),
+        "reason": "Supported" if supported else "End of life",
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+if __name__ == "__main__":
+    while True:
+        try:
+            response = requests.post(SCANNER_API_URL)
+            response.raise_for_status()
+        except requests.RequestException as e:
+            print(f"Network discovery failed: {e}")
+        time.sleep(300)

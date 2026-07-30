@@ -3,67 +3,189 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NetScrape</title>
-    <link rel="stylesheet" href="main.css">
+    <meta name="description" content="ComplianceGrid IT asset and compliance dashboard">
+    <title>ComplianceGrid</title>
+    <link rel="stylesheet" href="/static/main.css">
+    <script src="/static/app.js" defer></script>
 </head>
 <body>
-    <header class="header">
-        <h1>ComplianceGrid</h1>
-    </header>
+    <aside class="sidebar">
+        <a class="brand" href="/" aria-label="ComplianceGrid home">
+            <span class="brand-mark" aria-hidden="true">
+                <i></i><i></i><i></i><i></i>
+            </span>
+            <span>ComplianceGrid</span>
+        </a>
 
-    <div class="navbar" style="background-color: rgb(0, 0, 0);">
-        <div class="dropdown">
-            <button>Computers</button>
-            <div class="content">
-                <a href="">Manager</a>
-                <a href="">Group</a>
-                <a href="">Tab</a>
-            </div>
+        <nav aria-label="Primary navigation">
+            <p class="nav-label">Workspace</p>
+            <a class="nav-item active" href="#overview">
+                <span aria-hidden="true">⌂</span> Overview
+            </a>
+            <a class="nav-item" href="#devices">
+                <span aria-hidden="true">▣</span> Devices
+            </a>
+            <a class="nav-item" href="#alerts">
+                <span aria-hidden="true">◇</span> Alerts
+                <b id="nav-alert-count" class="nav-count">0</b>
+            </a>
+            <a class="nav-item" href="#tags"><span aria-hidden="true">⌑</span> Tags</a>
+            <p class="nav-label">Manage</p>
+            <a class="nav-item" href="/docs"><span aria-hidden="true">⌘</span> API docs</a>
+        </nav>
+
+        <div class="sidebar-foot">
+            <span class="status-dot"></span>
+            <div><strong>API connected</strong><small id="api-status">Checking…</small></div>
         </div>
+    </aside>
 
-        <div class="dropdown">
-            <button>Applications</button>
-            <div class="content">
-                <a href="">Dashboard</a>
-                <a href="">Manager</a>
-                <a href="">Tab</a>
+    <main class="page">
+        <header class="topbar">
+            <button class="mobile-menu" id="mobile-menu" aria-label="Toggle navigation">☰</button>
+            <div>
+                <p class="eyebrow">Asset intelligence</p>
+                <h1>Good morning.</h1>
             </div>
-        </div>
-
-        <div class="dropdown">
-            <button>Users</button>
-            <div class="content">
-                <a href="">Dashboard</a>
-                <a href="">Manager</a>
-                <a href="">Tab</a>
+            <div class="topbar-actions">
+                <label class="search">
+                    <span aria-hidden="true">⌕</span>
+                    <input id="search-input" type="search" placeholder="Search devices" autocomplete="off">
+                </label>
+                <button class="button primary" id="scan-button">
+                    <span aria-hidden="true">⌁</span> Scan network
+                </button>
+                <button class="button secondary" id="add-device-button">+ Add device</button>
             </div>
-        </div>
+        </header>
 
-        <a href="" class="nav-button">Reports</a>
-
-        <a href="" class="nav-button">Lab Tools</a>
-
-        <div class="dropdown">
-            <button>Admin</button>
-            <div class="content">
-                <a href="">Schedules</a>
-                <a href="">Hardware Allocation</a>
-                <a href="">Classic Alerts</a>
-                <a href="">Client Installation</a>
-                <a href="">About</a>
+        <section id="overview" class="hero">
+            <div>
+                <p class="eyebrow accent">System posture</p>
+                <h2>Your network,<br><em>clearly understood.</em></h2>
             </div>
-        </div>
-    </div>
+            <p class="hero-copy">A live view of every discovered and managed endpoint—its health, identity, and compliance status in one place.</p>
+        </section>
 
+        <section class="metrics" aria-label="Dashboard metrics">
+            <article class="metric-card">
+                <div class="metric-top"><span>All devices</span><i class="metric-icon violet">▣</i></div>
+                <strong id="total-devices">—</strong>
+                <small>Known inventory</small>
+            </article>
+            <article class="metric-card">
+                <div class="metric-top"><span>Online now</span><i class="metric-icon green">●</i></div>
+                <strong id="online-devices">—</strong>
+                <small>Responding endpoints</small>
+            </article>
+            <article class="metric-card">
+                <div class="metric-top"><span>Managed</span><i class="metric-icon blue">◆</i></div>
+                <strong id="managed-devices">—</strong>
+                <small>Reporting agents</small>
+            </article>
+            <article class="metric-card">
+                <div class="metric-top"><span>Open alerts</span><i class="metric-icon coral">!</i></div>
+                <strong id="active-alerts">—</strong>
+                <small>Needs attention</small>
+            </article>
+        </section>
 
-    <div class="main-content">
-        <h2>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Qui officia, blanditiis inventore quia mollitia vitae, distinctio corrupti dolores eveniet, repudiandae ipsa dolore neque a illum quibusdam voluptates rerum? Exercitationem, a!</h2>
+        <section id="devices" class="panel">
+            <div class="panel-head">
+                <div>
+                    <p class="eyebrow">Inventory</p>
+                    <h2>Devices</h2>
+                </div>
+                <div class="filters" role="group" aria-label="Device filters">
+                    <button class="filter active" data-filter="all">All</button>
+                    <button class="filter" data-filter="online">Online</button>
+                    <button class="filter" data-filter="managed">Managed</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Device</th>
+                            <th>Status</th>
+                            <th>Operating system</th>
+                            <th>IP address</th>
+                            <th>Last seen</th>
+                            <th><span class="sr-only">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="device-rows">
+                        <tr><td colspan="6" class="empty">Loading inventory…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-        <main>
+        <section id="alerts" class="panel alerts-panel">
+            <div class="panel-head">
+                <div>
+                    <p class="eyebrow">Attention queue</p>
+                    <h2>Active alerts</h2>
+                </div>
+                <label class="toggle-label">
+                    <input id="alert-history-toggle" type="checkbox">
+                    Include history
+                </label>
+            </div>
+            <div id="alert-list" class="alert-list">
+                <p class="empty">Loading alerts…</p>
+            </div>
+        </section>
 
-        </main>
-    </div>
+        <section id="tags" class="panel">
+            <div class="panel-head">
+                <div>
+                    <p class="eyebrow">Organization</p>
+                    <h2>Tags</h2>
+                </div>
+                <form id="tag-form" class="inline-form">
+                    <input name="tag_name" required maxlength="100" placeholder="New tag name">
+                    <input name="color_hex" type="color" value="#715cf4" aria-label="Tag color">
+                    <button class="button secondary" type="submit">Create tag</button>
+                </form>
+            </div>
+            <div id="tag-list" class="tag-list"><p class="empty">Loading tags…</p></div>
+        </section>
+    </main>
 
+    <dialog id="device-dialog">
+        <button class="dialog-close" aria-label="Close device details">×</button>
+        <div id="device-details"></div>
+    </dialog>
 
+    <dialog id="device-form-dialog">
+        <button class="dialog-close" aria-label="Close device form">×</button>
+        <form id="device-form">
+            <p class="eyebrow">Inventory record</p>
+            <h2 id="device-form-title" class="detail-title">Add device</h2>
+            <input type="hidden" name="id">
+            <div class="form-grid">
+                <label>Hostname<input name="hostname" placeholder="workstation-01"></label>
+                <label>IP address<input name="ip_address" required placeholder="192.168.1.20"></label>
+                <label>MAC address<input name="mac_address" required placeholder="02:00:00:00:00:20"></label>
+                <label>Operating system<input name="os_name" placeholder="Windows 11"></label>
+                <label>OS version<input name="os_version" placeholder="24H2"></label>
+                <label>Architecture<input name="architecture" placeholder="x86_64"></label>
+                <label>Manufacturer<input name="manufacturer"></label>
+                <label>Model<input name="model"></label>
+                <label>Serial number<input name="serial_number"></label>
+                <label>Form factor<input name="form_factor" placeholder="Laptop"></label>
+                <label>Storage capacity (GB)<input name="hdd_capacity_gb" type="number" min="0" step="0.01"></label>
+                <label>Storage available (GB)<input name="hdd_available_gb" type="number" min="0" step="0.01"></label>
+            </div>
+            <label class="checkbox-label"><input name="is_managed" type="checkbox"> Managed device</label>
+            <div class="form-actions">
+                <button class="button secondary cancel-form" type="button">Cancel</button>
+                <button class="button primary" type="submit">Save device</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
